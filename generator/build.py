@@ -3,7 +3,6 @@
 import csv
 import html
 from pathlib import Path
-from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
 HERE = Path(__file__).parent
@@ -44,7 +43,7 @@ def theme(i):
 .hero{{padding:clamp(34px,6vw,80px);margin:24px 0 12px;border-radius:{10+i%6*5}px;border:1px solid #405068;border-left:8px solid var(--accent);background:{texture},linear-gradient(120deg,#1d2739,#0d1420)}}
 .eyebrow{{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:bold}}h1{{font-size:clamp(34px,5vw,64px);line-height:1.12;max-width:900px;margin:12px 0}}h2{{font-size:clamp(25px,3vw,34px);line-height:1.2}}h3{{line-height:1.3}}.hero p{{font-size:19px;max-width:770px}}.button{{display:inline-block;background:#e43b4a;color:white;text-decoration:none;border-radius:8px;padding:12px 18px;font-weight:bold;margin:5px 10px 5px 0}}.button.secondary{{background:#273549;border:1px solid #8190a3}}
 section{{padding:28px 0;border-bottom:1px solid #303c4d}}.grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}.card{{background:#1b2635;border:1px solid #3d4b5c;border-radius:15px;padding:22px}}.card b{{color:var(--accent)}}.split{{display:grid;grid-template-columns:1.1fr .9fr;gap:25px;align-items:start}}.diagram{{min-height:260px;padding:25px;border:1px solid #4b5a68;border-radius:18px;background:radial-gradient(circle at 50% 50%,var(--glow),#162232 64%);display:flex;justify-content:center;align-items:center;text-align:center}}.diagram .core{{border:2px solid var(--accent);border-radius:50%;width:180px;height:180px;display:grid;place-items:center;padding:22px;color:white;font-size:20px;box-shadow:0 0 0 18px #ffffff0b,0 0 0 35px #ffffff08}}.notice{{border-left:5px solid #ed4250;background:#2c212b;padding:18px 22px;border-radius:8px}}
-.contact{{background:linear-gradient(135deg,#931e2c,#42121e);padding:clamp(22px,4vw,36px);border:1px solid #f28087;border-radius:18px}}.contact h2{{margin:0 0 12px}}iframe{{display:block;width:100%;height:730px;border:0;border-radius:12px;background:#fff;margin:18px 0}}.small,footer{{color:#bec9d5;font-size:13px}}footer{{padding:25px 0}}@media(max-width:760px){{.grid,.split{{grid-template-columns:1fr}}.hero{{padding:27px}}iframe{{height:850px}}}}
+.contact{{background:linear-gradient(135deg,#931e2c,#42121e);padding:clamp(22px,4vw,36px);border:1px solid #f28087;border-radius:18px}}.contact h2{{margin:0 0 12px}}.contact .steps{{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}}.contact .steps span{{border:1px solid #f28087;border-radius:8px;padding:8px 12px;background:#ffffff13}}.small,footer{{color:#bec9d5;font-size:13px}}footer{{padding:25px 0}}@media(max-width:760px){{.grid,.split{{grid-template-columns:1fr}}.hero{{padding:27px}}}}
 </style>"""
 
 
@@ -57,11 +56,8 @@ def nav(row):
     return f'''<nav class="nav" aria-label="Menu portalu"><a class="mark" href="../">MSW / 25 portali</a><a href="./">Oferta</a><a href="objawy.html">Objawy</a><a href="przygotowanie.html">Poradnik</a><a href="#kontakt">Kontakt</a></nav>'''
 
 
-def contact(row, embed=False):
-    source = 'github-pages-' + row['slug']
-    direct = FORM  # The receiving app does not accept arbitrary source tokens.
-    frame = f'''<iframe loading="lazy" title="Formularz zgłoszenia serwisu MSW" src="{H(FORM, quote=True)}?embed=1&amp;source={H(source, quote=True)}"></iframe>''' if embed else ''
-    return f'''<section id="kontakt"><div class="contact"><h2>Czerwony formularz zgłoszenia MSW</h2><p>Podaj model lub typ urządzenia, objawy, lokalizację i zdjęcia, jeśli można je wykonać bezpiecznie.</p>{frame}<p>Osadzona wersja formularza może nie przyjąć zgłoszenia; użyj pełnego formularza w osobnej karcie.</p><a class="button" href="{H(direct, quote=True)}">Otwórz formularz</a><a class="button secondary" href="https://wa.me/48570933114">WhatsApp</a><p>Telefon: <a href="tel:+48570933114">{PHONE}</a></p></div></section>'''
+def contact(row):
+    return f'''<section id="kontakt"><div class="contact"><h2>Zgłoś serwis</h2><p>Pełny formularz MSW przyjmuje opis, lokalizację i zdjęcia. Otwórz go przyciskiem, aby wypełnić zgłoszenie bez blokady osadzonej ramki.</p><div class="steps"><span>1 · Typ urządzenia lub drzwi</span><span>2 · Objawy i lokalizacja</span><span>3 · Zdjęcia, jeśli są bezpieczne</span></div><a class="button" href="{H(FORM, quote=True)}">Przejdź do czerwonego formularza MSW</a><a class="button secondary" href="https://wa.me/48570933114">WhatsApp</a><p>Telefon: <a href="tel:+48570933114">{PHONE}</a></p></div></section>'''
 
 
 def footer():
@@ -78,7 +74,7 @@ def home(row, i):
     s += '</div></section>'
     s += f'''<section><h2>Jak wygląda kwalifikacja?</h2><div class="grid"><div class="card"><b>01 · Dane</b><p>{H(row['prep'])}.</p></div><div class="card"><b>02 · Ocena</b><p>{H(row['check1'])}. Po otrzymaniu danych ustalamy, jakie sprawdzenie jest możliwe na miejscu.</p></div><div class="card"><b>03 · Decyzja</b><p>Po rozpoznaniu przedstawiamy zakres i dopiero wtedy ustalamy naprawę, części lub dalszą diagnostykę.</p></div></div></section>'''
     s += f'''<section><h2>Pytanie przed wizytą</h2><h3>{H(row['question'])}</h3><p>{H(row['answer'])}</p><div class="notice"><strong>Bezpieczeństwo:</strong> {H(row['safety'])}</div></section>'''
-    return s + contact(row, True) + footer()
+    return s + contact(row) + footer()
 
 
 def symptoms(row, i):
