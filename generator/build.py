@@ -16,6 +16,10 @@ rows = list(csv.DictReader((HERE / "portale.tsv").open(encoding="utf-8"), delimi
 assert len(rows) == 25
 assert len({r['slug'] for r in rows}) == 25
 assert all(len(r) == 14 and all(r.values()) for r in rows)
+details = {d['slug']: d for d in csv.DictReader((HERE / "details.tsv").open(encoding="utf-8"), delimiter="|")}
+assert len(details) == 25 and set(details) == {r['slug'] for r in rows}
+for row in rows:
+    row.update({key: value for key, value in details[row['slug']].items() if key != 'slug'})
 
 
 def theme(i):
@@ -70,7 +74,7 @@ def home(row, i):
     s += f'''<section><div class="split"><div><h2>Od objawu do przyczyny</h2><p>{H(row['check1'])}. {H(row['check2'])}. Ostateczny zakres naprawy zależy od modelu, dostępu i wyniku bezpiecznych oględzin.</p><p>Nie zakładamy wymiany części przed sprawdzeniem, czy problem nie wynika z ustawienia, obciążenia albo współpracującego elementu. Zobacz <a href="objawy.html">opis symptomów</a> i <a href="przygotowanie.html">listę danych do zgłoszenia</a>.</p></div><div class="diagram" role="img" aria-label="Schemat poglądowy: objaw, diagnostyka, decyzja"><div class="core">{H(row['brand'])}<br>OBJAW → POMIAR → PLAN</div></div></div></section>'''
     s += '<section><h2>Najczęstsze sygnały</h2><div class="grid">'
     for n in range(1,4):
-        s += f'''<article class="card"><b>0{n}</b><h3>{H(row[f'signal{n}'])}</h3><p>Zanotuj, kiedy objaw się pojawia, czy powtarza się przy każdym cyklu oraz co zmieniło się bezpośrednio przed awarią.</p></article>'''
+        s += f'''<article class="card"><b>0{n}</b><h3>{H(row[f'signal{n}'])}</h3><p>{H(row[f'detail{n}'])}</p></article>'''
     s += '</div></section>'
     s += f'''<section><h2>Jak wygląda kwalifikacja?</h2><div class="grid"><div class="card"><b>01 · Dane</b><p>{H(row['prep'])}.</p></div><div class="card"><b>02 · Ocena</b><p>{H(row['check1'])}. Po otrzymaniu danych ustalamy, jakie sprawdzenie jest możliwe na miejscu.</p></div><div class="card"><b>03 · Decyzja</b><p>Po rozpoznaniu przedstawiamy zakres i dopiero wtedy ustalamy naprawę, części lub dalszą diagnostykę.</p></div></div></section>'''
     s += f'''<section><h2>Pytanie przed wizytą</h2><h3>{H(row['question'])}</h3><p>{H(row['answer'])}</p><div class="notice"><strong>Bezpieczeństwo:</strong> {H(row['safety'])}</div></section>'''
@@ -82,7 +86,7 @@ def symptoms(row, i):
     s += f'''<header class="hero"><div class="eyebrow">{H(row['brand'])} · przewodnik objawów</div><h1>Co oznacza ten objaw?</h1><p>{H(row['strap'])}</p><a class="button" href="#kontakt">Wyślij opis awarii</a></header>'''
     for n in range(1,4):
         check = row['check1'] if n%2 else row['check2']
-        s += f'''<section><div class="split"><div><p class="eyebrow">Sygnał 0{n}</p><h2>{H(row[f'signal{n}'])}</h2><p>Opisz, czy zjawisko występuje stale, czy tylko przy określonym obciążeniu albo etapie pracy. Sam objaw nie przesądza o wymianie części: podobnie może wyglądać usterka sąsiedniego elementu.</p><p><strong>Kierunek sprawdzenia:</strong> {H(check)}. Zapisz obserwację bez wymuszania pracy urządzenia.</p></div><div class="card"><h3>Co przekazać serwisowi</h3><p>{H(row['prep'])}. Dodaj datę pierwszego wystąpienia i opis ostatnich zmian.</p></div></div></section>'''
+        s += f'''<section><div class="split"><div><p class="eyebrow">Sygnał 0{n}</p><h2>{H(row[f'signal{n}'])}</h2><p>{H(row[f'detail{n}'])}</p><p><strong>Kierunek sprawdzenia:</strong> {H(check)}. Sam objaw nie przesądza o wymianie części; wynik oględzin rozstrzyga zakres pracy.</p></div><div class="card"><h3>Co przekazać serwisowi</h3><p>{H(row['prep'])}. Dodaj datę pierwszego wystąpienia i opis ostatnich zmian.</p></div></div></section>'''
     s += f'''<section><h2>Po diagnozie</h2><p>{H(row['check2'])}. Dopiero wynik pozwala odróżnić korektę ustawienia od naprawy lub wymiany. Jeśli urządzenie ma dokumentację i procedurę testu, używamy jej jako punktu odniesienia.</p><div class="notice"><strong>Nie ryzykuj:</strong> {H(row['safety'])}</div><p><a href="przygotowanie.html">Przejdź do poradnika zgłoszenia →</a></p></section>'''
     return s + contact(row) + footer()
 
