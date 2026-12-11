@@ -59,7 +59,7 @@ def nav(row):
 
 def contact(row, embed=False):
     source = 'github-pages-' + row['slug']
-    direct = FORM + '?source=' + quote(source)
+    direct = FORM  # The receiving app does not accept arbitrary source tokens.
     frame = f'''<iframe loading="lazy" title="Formularz zgłoszenia serwisu MSW" src="{H(FORM, quote=True)}?embed=1&amp;source={H(source, quote=True)}"></iframe>''' if embed else ''
     return f'''<section id="kontakt"><div class="contact"><h2>Czerwony formularz zgłoszenia MSW</h2><p>Podaj model lub typ urządzenia, objawy, lokalizację i zdjęcia, jeśli można je wykonać bezpiecznie.</p>{frame}<p>Osadzona wersja formularza może nie przyjąć zgłoszenia; użyj pełnego formularza w osobnej karcie.</p><a class="button" href="{H(direct, quote=True)}">Otwórz formularz</a><a class="button secondary" href="https://wa.me/48570933114">WhatsApp</a><p>Telefon: <a href="tel:+48570933114">{PHONE}</a></p></div></section>'''
 

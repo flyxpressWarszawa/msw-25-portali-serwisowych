@@ -6,4 +6,4 @@ Publiczny katalog GitHub Pages: https://flyxpresswarszawa.github.io/msw-25-porta
 
 Źródła do przebudowy są w `generator/portale.tsv`, `generator/details.tsv` i `generator/build.py`. Po zmianie danych uruchom skrypt w katalogu `generator`, a zawartość `generator/dist/` skopiuj do korzenia repozytorium i opublikuj commit.
 
-Osadzony formularz MSW może zablokować wysyłkę w ramce GitHub Pages. Każdy portal zawiera bezpośredni przycisk otwierający pełny formularz. Zapis zgłoszenia do bazy nie został tu przetestowany.
+Osadzony formularz MSW może zablokować wysyłkę w ramce GitHub Pages. Każdy portal zawiera bezpośredni przycisk otwierający pełny formularz bez parametru `source`; niezatwierdzone tokeny źródła blokują pola. Zapis zgłoszenia do bazy nie został tu przetestowany.
