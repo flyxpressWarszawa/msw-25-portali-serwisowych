@@ -38,10 +38,17 @@ if(term){
 }
 if(id('task')){
  const task=id('task'), mdl=id('model'),summary=id('summary');
+ const transfer=document.querySelector('#brief a.btn');
+ const trade=location.pathname.match(/\/uslugi-([a-z0-9-]+)\/$/);
  const current=Number(new URL(location.href).searchParams.get('praca'));
  if(Number.isInteger(current)&&current>=0&&current<task.options.length)task.selectedIndex=current;
  function update(){
    id('picked').textContent=task.value;
+   if(transfer&&trade){
+     transfer.hash='msw-v1-'+trade[1]+'.'+task.selectedIndex;
+     transfer.textContent='Otwórz formularz z wybraną usługą ↗';
+     transfer.title='Przenosimy tylko nazwę usługi. Skopiuj opis i dodaj zdjęcia w formularzu MSW.';
+   }
    summary.value=[task.value,mdl.value.trim()&&'Model: '+mdl.value.trim(),id('city').value.trim(),id('detail').value.trim(),id('time').value.trim()&&'Termin: '+id('time').value.trim(),location.origin+location.pathname].filter(Boolean).join('\n');
    id('notice').textContent=''
  }
